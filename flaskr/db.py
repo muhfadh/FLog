@@ -28,7 +28,7 @@ def init_db():
 def init_db_command():
     """clear data yang ada dan buat table baru"""
     init_db()
-    click.echo('init database.')
+    click.echo('Initialized database.')
 
 sqlite3.register_converter(
     "timestamp", lambda v: datetime.fromisoformat(v.decode())
