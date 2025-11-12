@@ -10,6 +10,7 @@ bp = Blueprint('blog', __name__)
 
 @bp.route('/')
 def index():
+    # All posts
     db = get_db()
     posts = db.execute(
         'SELECT p.id, title, body, created, author_id, username'
@@ -18,6 +19,18 @@ def index():
     ).fetchall()
 
     return render_template('blog/index.html', posts=posts)
+
+@bp.route('/my-posts')
+def my_posts():
+    # mys posts
+    db = get_db()
+    posts = db.execute(
+        'SELECT p.id, title, body, created, author_id, username'
+        ' FROM post p JOIN user u ON p.author_id = u.id'
+        ' ORDER BY created DESC'
+    ).fetchall()
+
+    return render_template('blog/my_posts.html', posts=posts)
 
 @bp.route('/create', methods=('GET', 'POST'))
 @login_required
@@ -95,3 +108,9 @@ def delete(id):
     db.execute('DELETE FROM post WHERE id = ?', (id,))
     db.commit()
     return redirect(url_for('blog.index'))
+
+
+@bp.route('/<int:id>/show', methods=('GET',))
+def show(id):
+    post = get_post(id, check_author=False)
+    return render_template('blog/show.html', post=post)

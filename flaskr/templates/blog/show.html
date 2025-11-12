@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>{% block title %}Show: "{{ post['title'] }}"{% endblock %}</h1>
+{% endblock %}
+
+{% block content %}
+<!-- MAIN CONTENT -->
+    <main class="container">
+        <article class="post">
+            <header class="post-header">
+                <h2 class="post-title">{{ post.title }}</h2>
+                <p class="post-meta">
+                    By <strong>{{ post.username }}</strong> · {{ post.created | wibtime }}
+                </p>
+            </header>
+
+            <section class="post-content">
+                {{ post.body | safe }}
+            </section>
+
+            <footer class="post-footer">
+                <p>Category: <a href="#">{{ post.category or 'Uncategorized' }}</a></p>
+                <p>Tags:
+                    {% for tag in post.tags %}
+                        <a href="#" class="tag">{{ tag }}</a>
+                    {% endfor %}
+                </p>
+            </footer>
+        </article>
+
+        <!-- OPTIONAL: Comment Section -->
+        <section class="comments">
+            <h4>Comments ({{ comments|length }})</h4>
+            {% for comment in comments %}
+                <div class="comment">
+                    <p><strong>{{ comment.author }}</strong> says:</p>
+                    <p>{{ comment.text }}</p>
+                </div>
+            {% else %}
+                <p>No comments yet.</p>
+            {% endfor %}
+        </section>
+
+        <a href="{{ url_for('blog.index') }}">Back</a>
+    </main>
+
+  
+ 
+{% endblock %}

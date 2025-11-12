@@ -1,5 +1,6 @@
 import os
 from flask import Flask
+from zoneinfo import ZoneInfo
 
 def create_app(test_config=None):
     # membuat dan mengkonfigurasi aplikasi
@@ -36,5 +37,16 @@ def create_app(test_config=None):
     from . import blog
     app.register_blueprint(blog.bp)
     app.add_url_rule('/', endpoint='index')
+
+    @app.template_filter("wibtime")
+    def wibtime(value, fmt="%d %B %Y %H:%M WIB"):
+        """Ubah waktu UTC ke WIB dan formatkan jadi string."""
+        if not value:
+            return ""
+        try:
+            value = value.astimezone(ZoneInfo("Asia/Jakarta"))
+        except Exception:
+            pass
+        return value.strftime(fmt)
     
     return app
