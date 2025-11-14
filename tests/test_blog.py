@@ -87,3 +87,22 @@ def test_delete(client, auth, app):
         db = get_db()
         post = db.execute('SELECT * FROM post WHERE id = 1').fetchone()
         assert post is None
+
+def test_show_post(client, app):
+    # --- Setup data dummy ke database ---
+    with app.app_context():
+        db = get_db()
+        db.execute(
+            "INSERT INTO post (title, body, author_id) VALUES (?, ?, ?)",
+            ("Test Post", "This is the content", 1),
+        )
+        db.commit()
+
+    # --- Request ke endpoint show ---
+    response = client.get("/2/show")
+
+    # --- Assert ---
+    assert response.status_code == 200
+    assert b"Test Post" in response.data
+    assert b"This is the content" in response.data
+    assert b"tester" in response.data
